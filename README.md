@@ -21,14 +21,10 @@ renamed, moved or edited.
 2. Delete the contents of `Code.gs` and paste in [`Training Kit.js`](Training%20Kit.js).
 3. Rename the project to something like *PCD Training Kit builder*.
 4. Run **`previewTrainingKit`** once. Google will ask you to authorise the script —
-   accept. It needs Drive, Forms and Sheets access, which is listed in
-   [`appsscript.json`](appsscript.json).
+   accept. It needs Drive, Forms and Spreadsheets access: it copies files, builds
+   a form and creates the responses sheet.
 
 You only authorise once. After that each delivery is a two-line edit and one run.
-
-> If you prefer to work locally, the repo layout is already
-> [clasp](https://github.com/google/clasp)-compatible: `clasp clone <scriptId>`,
-> then `clasp push`.
 
 ---
 
@@ -154,49 +150,3 @@ A progress bar is switched on.
   files it already copied stay behind. Everything that can be checked up front is
   checked up front, but a mid-run failure still needs the folder emptied before
   you retry.
-
----
-
-## Tests
-
-The script runs inside Google's servers against live Drive data, which is a poor
-place to find out something is wrong. The suite instead runs it on Node against an
-in-memory stand-in for `DriveApp`, `FormApp`, `SpreadsheetApp` and `Logger`, so the
-whole build can be exercised in milliseconds with no Google account and nothing
-written to anyone's Drive.
-
-```bash
-npm test          # 33 tests
-npm run test:watch
-npm run lint      # syntax check only
-```
-
-No dependencies — it uses the Node built-in test runner. Node 18 or newer.
-
-| File | Role |
-| --- | --- |
-| [`test/mock-apps-script.js`](test/mock-apps-script.js) | The fake Google services. |
-| [`test/harness.js`](test/harness.js) | Loads `Training Kit.js` into a sandbox and builds a realistic Drive fixture. |
-| [`test/training-kit.test.js`](test/training-kit.test.js) | The tests. |
-
-The mock is deliberately **strict wherever the real API is strict** — notably, form
-items remember the index they had when they were fetched, and `deleteItem` deletes
-by that index. That is what makes the "no master question survives into the copy"
-test meaningful rather than decorative; see [`REVIEW.md`](REVIEW.md).
-
-### Adding a test
-
-```js
-test('what you expect to be true', () => {
-  const k = fixture();                       // Drive with template decks + master form
-  k.call('createTrainingKit', k.settings);   // run it
-  const form = k.inspect.formIn(k.destId);   // inspect the result
-  assert.equal(form.items.length, 37);
-});
-```
-
-`fixture()` takes `{ deckNames, settings }` if you need a different starting point,
-and `k.call('createTrainingKit', {...k.settings, customerName: 'Acme'})` overrides
-any setting without editing the script. `failure(fn)` returns the message from a
-call that is expected to throw.
-# SA-PCD-Training

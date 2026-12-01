@@ -1,0 +1,15 @@
+{
+  "name": "pcd-training-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Apps Script that builds a per-customer PCD training kit (decks + feedback form + responses sheet) in Google Drive.",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:watch": "node --test --watch \"test/*.test.js\"",
+    "lint": "node --check \"Training Kit.js\" && node --check test/mock-apps-script.js && node --check test/harness.js && node --check test/training-kit.test.js && echo \"syntax OK\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
